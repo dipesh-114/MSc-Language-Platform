@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language University Lesson Viewer</title>
+</head>
+<body>
+
+    <header>
+        <h1>Loading Lesson...</h1>
+        <h2 id="module-title"></h2>
+    </header>
+
+    <main>
+        <h3>Vocabulary & Grammar Points:</h3>
+        <ul id="lessons-list">
+            </ul>
+    </main>
+
+    <script>
+        // *** JavaScript Code to Fetch Data ***
+
+        // Function to fetch data from the Python API
+        async function fetchLessons() {
+            try {
+                // Fetch the data from the API address we defined in server.py
+                const response = await fetch('/api/curriculum');
+                const lessonData = await response.json();
+
+                // Update the page title
+                document.querySelector('h1').textContent = `${lessonData.course_id}`;
+                document.getElementById('module-title').textContent = lessonData.module_title;
+
+                // Display the list of lessons
+                const list = document.getElementById('lessons-list');
+
+                lessonData.lessons.forEach(item => {
+                    const li = document.createElement('li');
+                    
+                    if (item.type === 'VOCAB') {
+                        // Display vocabulary item
+                        li.textContent = `[VOCAB] ${item.word_jp} (${item.reading || ''}) - ${item.word_en}`;
+                        li.style.fontWeight = 'bold';
+                    } else if (item.type === 'GRAMMAR') {
+                        // Display grammar item
+                        li.textContent = `[GRAMMAR] ${item.grammar_point}: ${item.explanation_en}`;
+                        li.style.fontStyle = 'italic';
+                    }
+                    list.appendChild(li);
+                });
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                document.querySelector('h1').textContent = "ERROR: Could not load curriculum data.";
+            }
+        }
+
+        // Run the function when the page loads
+        fetchLessons();
+    </script>
+</body>
+</html>
